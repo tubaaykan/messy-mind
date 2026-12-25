@@ -43,7 +43,7 @@ async def main():
         b = await p.chromium.launch()
         async def device(w):
             c = await b.new_context(viewport={'width': w, 'height': 844}, locale='en-US'); await c.route('https://cloud.test/**', server)
-            await c.route('**/js/config.js', lambda r: r.fulfill(content_type='text/javascript', body="const CLOUD={url:'https://cloud.test',key:'k',mail:true,place:'a test'}"))
+            await c.route('**/js/config.js', lambda r: r.fulfill(content_type='text/javascript', body="const CLOUD={url:'https://cloud.test',key:'k',mail:%s,place:'a test'}" % str(door[0]).lower()))
             g = await c.new_page(); g.on('pageerror', lambda e: check('no page errors: ' + str(e)[:200], False)); await g.goto(URL); await g.wait_for_timeout(500); return g
         async def enter(g, mail, pw, fresh=False):
             await g.locator('#acc').click(); await g.wait_for_timeout(450)
