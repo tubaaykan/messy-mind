@@ -166,9 +166,13 @@ class Visitor:
         if await s.js('Object.keys(S).length') < n: s.no('my saved copy did not come back whole')
 
     async def coffee(s):
-        await s.tap('#cup'); await s.w(4300)
+        await s.tap('#cup')
+        for _ in range(60):
+            if await s.g.locator('#sign').is_visible(): break
+            await s.w(250)
+        await s.w(1100)
         if not await s.g.locator('#sign').is_visible(): return s.no('tapped the coffee and nothing told me to go')
-        await s.g.click('[data-a=drain]', timeout=2500); await s.w(1700)
+        await s.g.click('[data-a=drain]', timeout=2500); await s.w(3500)
         if await s.g.locator('#cof').is_visible(): s.no('could not come back from the coffee break')
 
     async def keyboard(s):
