@@ -1495,33 +1495,6 @@ main > section {
 #toast[hidden] {
   display: none;
 }
-#liq {
-  position: absolute;
-  inset: 0;
-  background: #3d2415;
-  transform: translateY(110%);
-}
-#liq svg {
-  position: absolute;
-  bottom: calc(100% - 1px);
-  left: 0;
-  width: 200%;
-  height: 46px;
-  animation: wv 2.4s linear infinite;
-}
-#cofm {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 20px;
-  color: #f4e6d3;
-  opacity: 0;
-}
-#cofm h2 {
-  font-size: clamp(40px, 9vw, 92px);
-}
 #hole {
   position: fixed;
   z-index: 31;
@@ -3974,20 +3947,6 @@ dialog h4 {
 #cup:hover {
   rotate: -4deg;
 }
-#cup img {
-  width: 100%;
-  display: block;
-  transform-origin: 40% 60%;
-}
-.drop {
-  position: fixed;
-  z-index: 85;
-  width: 20px;
-  height: 28px;
-  border-radius: 60% 40% 55% 45%;
-  background: #3d2415;
-  pointer-events: none;
-}
 #sign {
   position: absolute;
   left: 50%;
@@ -4039,5 +3998,71 @@ dialog h4 {
   #hole,
   #toast {
     display: none !important;
+  }
+}
+
+#cup {
+  position: relative;
+}
+#cup img {
+  width: 100%;
+  display: block;
+}
+#cup #mug {
+  position: absolute;
+  inset: 0;
+}
+#fly {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+}
+#liq {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#cof.full {
+  background: #3d2415;
+}
+@media (max-height: 560px) {
+  #mini .front:nth-child(n + 2) {
+    display: none;
+  }
+}
+#ttl,
+#tag,
+#hintd,
+#cap {
+  top: 13%;
+}
+#acc {
+  position: absolute;
+  z-index: 2;
+  right: max(18px, calc(50vw - 380px));
+  top: 14px;
+}
+.err {
+  color: #a92e26;
+  font-weight: 700;
+}
+@media (max-height: 560px) {
+  #skip {
+    top: 4px;
+    bottom: auto;
+    left: auto !important;
+    right: 12px !important;
+    scale: 0.82;
+  }
+}
+@media (max-width: 350px) {
+  #nav button {
+    font-size: 11px;
+    padding: 8px 3px 5px;
+  }
+  #tag {
+    font-size: 11.5px;
   }
 }

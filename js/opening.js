@@ -1,11 +1,8 @@
 /* opening: a brain bursts into notes, the notes fall into drawers, an apple lands */
 const L = (a, b, t) => a + (b - a) * t,
   C = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a))),
-  E = (t) => t * t * (3 - 2 * t),
-  N = 300,
-  SPX = [110, 300, 490],
-  SPC = ['#a92e26', '#1f6f78', '#4d6b24'],
-  SPN = ['Today', 'This week', 'Later'];
+  E = (t) => t * t * (3 - 2 * t);
+
 const WB = '#fbf5e6',
   NTS = [
     ['süt al', 5, '#231a14'],
@@ -46,19 +43,72 @@ const BG = [
   CP = [
     [0.31, 0.45, 'Everything at once.'],
     [0.52, 0.68, 'One thing at a time.'],
-    [0.915, 0.985, 'Oh.'],
+    [0.932, 0.992, 'Oh.'],
   ];
-let from = [];
+let from = [],
+  LAY = null;
+/* every scene gets its own space: words on top, the brain below them, the drawers at the bottom */
 function measure() {
+  const H = innerHeight,
+    W = $('st0').clientWidth,
+    top = $('st0').getBoundingClientRect().top,
+    low = (e) => e.offsetTop + e.offsetHeight;
+  $('ttl').style.top = Math.max(54, H * 0.13) + 'px';
+  $('tag').style.top = low($('ttl')) + Math.min(18, H * 0.02) + 'px';
+  $('hintd').style.top = low($('tag')) + 4 + 'px';
+  const cp = $('cap'),
+    now = cp.textContent;
+  cp.style.top = Math.max(54, H * 0.1) + 'px';
+  const capB = Math.max(...CP.map((c) => ((cp.textContent = c[2]), low(cp))));
+  cp.textContent = now;
+  const words = low($('hintd')),
+    D = H - $('mini').offsetHeight,
+    foot = H < 560 ? 12 : W < 700 ? 84 : 20,
+    b0 = Math.max(60, Math.min(620, W * 0.84, (H - words - 18 - foot) / RB)),
+    bE = Math.min(b0, W / 1.44, (H - capB - foot - 12) / (RB * 1.44)),
+    ap = Math.max(40, Math.min(92, (D - capB) * 0.26)),
+    room = D - 14 - (capB + ap * 1.04 + 8),
+    bF = Math.max(46, Math.min(b0 * 0.62, room / RB)),
+    cols = W > 700 ? 6 : W > 520 ? 4 : 3,
+    c2 = W > 700 ? 4 : 3,
+    rows = 12 / cols,
+    yF = capB + ap * 1.04 + 8 + room / 2,
+    g0 = yF + (bF * RB) / 2 + 10,
+    gap = Math.min(66, (H - foot + 6 - g0) / rows),
+    r2 = 12 / c2,
+    gap2 = (H - foot + 6 - capB - 26) / r2;
+  LAY = {
+    H,
+    W,
+    D,
+    capB,
+    b0,
+    bE,
+    bF,
+    ap,
+    yF,
+    y0: (words + 18 + H - foot) / 2,
+    yE: (capB + 12 + H - foot) / 2,
+    cols,
+    c2,
+    g0,
+    gap,
+    gap2,
+    nF: Math.min(1, Math.min(W, 1100) / cols / 150, gap / 60),
+    nE: Math.min(1, W / c2 / 170, gap2 / 78),
+  };
+  $('brn').style.width = b0 + 'px';
+  $('brn').style.height = b0 * RB + 'px';
+  $('app').style.width = ap + 'px';
   from = [...$('ttl').querySelectorAll('span')].map((e) => {
     const t = e.style.transform;
     e.style.transform = 'none';
     const r = ctr(e);
     e.style.transform = t;
-    const s = $('st0').getBoundingClientRect();
-    return [r[0] - s.left, r[1] - s.top];
+    return [r[0] - $('st0').getBoundingClientRect().left, r[1] - top];
   });
 }
+const RB = 1140 / 1400;
 function intro() {
   const r = $('intro').getBoundingClientRect(),
     H = innerHeight,
@@ -68,13 +118,15 @@ function intro() {
     document.querySelectorAll('#nav button').forEach((b) => (b.style.color = ''));
   if (r.bottom < -50) return;
   const p = C(-r.top, 0, r.height - H);
-  if (!from.length) measure();
-  const bw = Math.min(W * 0.8, H * 0.62, 620),
-    bh = (bw * 570) / 700,
-    up = E(C(p, 0.7, 0.82)),
-    sc = L(1, W > 900 ? 0.5 : 0.56, up),
+  if (!LAY || LAY.W !== W || Math.abs(LAY.H - H) > 1) measure();
+  const go = E(C(p, 0.14, 0.27)),
+    up = E(C(p, 0.47, 0.6)),
+    size = L(L(LAY.b0, LAY.bE, go), LAY.bF, up),
+    sc = size / LAY.b0,
+    bw = LAY.b0,
+    bh = bw * RB,
     cx = W / 2,
-    cy = L(H * 0.63, H * (W > 900 ? 0.45 : 0.43), up);
+    cy = L(L(LAY.y0, LAY.yE, go), LAY.yF, up);
   [...$('ttl').querySelectorAll('span')].forEach((e, i) => {
     const o = [4, 1, 7, 2, 8, 0, 5, 3, 6][i],
       t = E(C(p, 0.05 + o * 0.012, 0.13 + o * 0.012)),
@@ -84,46 +136,42 @@ function intro() {
       : '';
     e.style.opacity = t > 0.97 ? 0 : 1;
   });
-  const ex = E(C(p, 0.2, 0.3)) * (1 - E(C(p, 0.5, 0.62))),
+  const ex = E(C(p, 0.2, 0.3)) * (1 - E(C(p, 0.46, 0.57))),
     a = C(p, 0.86, 0.925),
     hit = a >= 0.62,
     sq = hit ? Math.sin(((a - 0.62) / 0.38) * 3.14) : 0,
     wob = calm ? 0 : Math.sin(p * 170) * ex * 0.02;
-  $('brn').style.width = bw + 'px';
-  $('brn').style.height = bh + 'px';
   $('brn').style.transform =
-    `translate(${cx - bw / 2}px,${cy - bh / 2 + sq * 12}px) scale(${sc * (1 + sq * 0.05)},${sc * (1 - sq * 0.09)}) rotate(${wob * 60}deg)`;
+    `translate(${cx - bw / 2}px,${cy - bh / 2 + sq * 8}px) scale(${sc * (1 + sq * 0.05)},${sc * (1 - sq * 0.09)}) rotate(${wob * 60}deg)`;
   [...$('brn').children].forEach(
     (e, i) =>
       (e.style.transform = ex
         ? `translate(${LOBE[i][0] * ex * bw * 0.34}px,${LOBE[i][1] * ex * bh * 0.38}px) rotate(${LOBE[i][0] * ex * 24}deg)`
         : ''),
   );
-  const ns = W < 600 ? 0.8 : 1;
   [...$('nts').children].forEach((e, i) => {
     const o = E(C(p, 0.2 + i * 0.006, 0.31 + i * 0.006)),
-      so = E(C(p, 0.48 + i * 0.009, 0.6 + i * 0.009)),
+      so = E(C(p, 0.48 + i * 0.007, 0.58 + i * 0.007)),
       dn = C(p, 0.74 + i * 0.007, 0.83 + i * 0.007),
-      an = i * 2.4 + 0.6,
-      rad = 0.24 + (0.2 * (i % 3)) / 2,
-      X = cx + Math.cos(an) * W * Math.min(0.42, rad + 0.12),
-      Y = H * 0.45 + Math.sin(an) * H * (rad - 0.02),
-      col = i % 3,
-      row = Math.floor(i / 3),
-      tx = W * [0.2, 0.5, 0.8][col] + (W > 900 ? (1 - col) * W * 0.12 : 0),
-      ty = H * (0.3 + row * 0.105),
-      fl = calm ? 0 : Math.sin(p * 60 + i) * 7 * (1 - so),
+      k = (i * 5) % 12,
+      X = ((k % LAY.c2) + 0.5) * (W / LAY.c2) + Math.sin(i * 7) * W * 0.01,
+      Y = LAY.capB + 22 + (Math.floor(k / LAY.c2) + 0.5) * LAY.gap2 + Math.cos(i * 5) * LAY.gap2 * 0.1,
+      wide = Math.min(W, 1100),
+      col = i % LAY.cols,
+      tx = (W - wide) / 2 + (col + 0.5) * (wide / LAY.cols),
+      ty = LAY.g0 + (Math.floor(i / LAY.cols) + 0.5) * LAY.gap,
+      fl = calm ? 0 : Math.sin(p * 60 + i) * 5 * (1 - so),
       x = L(L(cx, X, o), tx, so),
       y = L(L(cy, Y, o), ty, so) + fl,
       q = dn * dn;
-    e.style.transform = `translate(${L(x, cx + (col - 1) * 60, q)}px,${L(y, H - 70, q)}px) rotate(${L((i % 2 ? 1 : -1) * (6 + i * 2.2), i % 2 ? 2 : -2, so) + dn * 40}deg) scale(${ns * Math.max(0.01, o) * (1 - q * 0.35)})`;
+    e.style.transform = `translate(${L(x, cx + (((i % 3) - 1) * W) / 9, q)}px,${L(y, LAY.D + 60, q)}px) rotate(${L((i % 2 ? 1 : -1) * (4 + (i % 5) * 2), i % 2 ? 2 : -2, so) + dn * 40}deg) scale(${L(LAY.nE, LAY.nF, so) * Math.max(0.01, o) * (1 - q * 0.35)})`;
     e.style.opacity = o && dn < 1 ? 1 : 0;
   });
   $('mini').style.transform = `translateY(${(1 - E(C(p, 0.68, 0.77))) * 112}%)`;
   const b = a < 0.62 ? (a / 0.62) ** 2 : 1 - Math.sin(((a - 0.62) / 0.38) * 3.14) * 0.12,
     ap = $('app');
   ap.style.opacity = a ? 1 : 0;
-  ap.style.transform = `translate(${cx - 46}px,${L(-160, cy - (bh * sc) / 2 - 74, b)}px) rotate(${(1 - a) * -200 + 6}deg)`;
+  ap.style.transform = `translate(${cx - LAY.ap / 2}px,${L(-160, cy - (bh * sc) / 2 - LAY.ap * 0.84, b)}px) rotate(${(1 - a) * -200 + 6}deg)`;
   let m = BG[0],
     z = BG[1];
   for (let i = 1; i < BG.length; i++)
