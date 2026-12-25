@@ -394,12 +394,16 @@ function openAccount() {
   unsent = new Set(ls('messy-unsent') || []);
   accUI();
   /* the login only shows once new people can really get in: no waiting for a mail that never comes */
-  ask2('/auth/v1/settings')
-    .then((s) => {
-      doorOpen = !s.disable_signup && s.external?.email !== false && (s.mailer_autoconfirm || CLOUD.mail);
-      accUI();
-    })
-    .catch(() => {});
+  const knock = () =>
+    doorOpen ||
+    ask2('/auth/v1/settings')
+      .then((s) => {
+        doorOpen = !s.disable_signup && s.external?.email !== false && (s.mailer_autoconfirm || CLOUD.mail);
+        accUI();
+      })
+      .catch(() => {});
+  knock();
+  addEventListener('online', knock);
   /* back from the "forgot it" mail */
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('access_token')) {
