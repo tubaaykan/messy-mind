@@ -52,6 +52,7 @@
       </section>
 
       <section id="s-mind">
+        <button id="acc" class="txt" data-a="account" hidden></button>
         <form id="say">
           <div id="paper">
             <label
@@ -174,10 +175,11 @@
         <h2>Enough for today?</h2>
         <p style="font-family: var(--type); margin-top: 8px">Tap the coffee.</p>
         <button id="cup" data-a="break" aria-label="Take a coffee break">
-          <img src="img/cup.webp" alt="" />
+          <img src="img/saucer.webp" alt="" /><img id="mug" src="img/mug.webp" alt="" />
         </button>
         <div id="foot">
-          <button class="txt" data-a="about">good to know</button
+          <button class="txt" id="acc2" data-a="account" hidden></button
+          ><button class="txt" data-a="about">good to know</button
           ><button class="txt" data-a="data">your things</button
           ><button class="txt" data-a="paint">paint box</button>
         </div>
@@ -191,14 +193,7 @@
       ><span>let go</span>
     </div>
     <div id="cof" hidden>
-      <div id="liq">
-        <svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            d="M0 30q50-36 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V60H0z"
-            fill="#3d2415"
-          />
-        </svg>
-      </div>
+      <canvas id="liq"></canvas>
       <div id="sign" hidden>
         <div>
           <h2>Go take a coffee break.</h2>
@@ -212,6 +207,7 @@
     <div id="toast" role="status" hidden></div>
     <div id="ghostbox"></div>
 
+    <script src="js/config.js"></script>
     <script src="js/store.js"></script>
     <script src="js/tasks.js"></script>
     <script src="js/google-calendar.js"></script>
@@ -230,6 +226,7 @@
     <script src="js/record.js"></script>
     <script src="js/coffee.js"></script>
     <script src="js/backup.js"></script>
+    <script src="js/account.js"></script>
     <script src="js/actions.js"></script>
     <script src="js/main.js"></script>
   </body>

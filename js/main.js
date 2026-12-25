@@ -88,6 +88,7 @@ function goLocal() {
   ready = true;
   S = ls('messy') || {};
   draw();
+  openAccount();
 }
 async function boot() {
   if (!window.claude?.use) {

@@ -56,6 +56,7 @@ const ls = (k, v) => {
 let full = 0;
 function touch(id) {
   if (local) {
+    queue(id);
     if (!ls('messy', S) && Date.now() - full > 8000) {
       full = Date.now();
       setTimeout(

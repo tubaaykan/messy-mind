@@ -28,6 +28,7 @@ const byD = (v) =>
     ),
   setCells = (g, l) => setSet({ div: { ...(set().div || {}), [g]: l } });
 const A = {
+  ...ACC,
   skip: () => $('s-mind').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' }),
   tab: (v) => {
     if (pOpen && v !== 'proj' && innerWidth < 900) {
@@ -46,7 +47,7 @@ const A = {
   data: () =>
     sheet(
       'Your things',
-      `<p>${local ? 'Everything you write is kept in this browser, on this device. Clearing the browser’s data clears it too, so save a copy now and then.' : 'Everything you write is kept privately in your Claude account. The person who made this page can’t read it.'}</p>${canSave() ? '<button type="button" class="tape" data-a="copy">save a copy</button><button type="button" class="tape" data-a="ics">calendar file</button><p class="mut">The calendar file opens in Google, Apple and Outlook calendars.</p>' : ''}<label class="tape gr" style="position:relative;cursor:pointer;color:#231a14">open a copy<input type="file" accept=".json,application/json" data-copy="1" style="position:absolute;inset:0;opacity:0"></label><button type="button" class="txt" data-a="wipe">erase everything</button>`,
+      `<p>${me ? 'Everything you write is kept in your account, with a copy in this browser.' : local ? 'Everything you write is kept in this browser, on this device. Clearing the browser’s data clears it too, so save a copy now and then.' : 'Everything you write is kept privately in your Claude account. The person who made this page can’t read it.'}</p>${canSave() ? '<button type="button" class="tape" data-a="copy">save a copy</button><button type="button" class="tape" data-a="ics">calendar file</button><p class="mut">The calendar file opens in Google, Apple and Outlook calendars.</p>' : ''}<label class="tape gr" style="position:relative;cursor:pointer;color:#231a14">open a copy<input type="file" accept=".json,application/json" data-copy="1" style="position:absolute;inset:0;opacity:0"></label><button type="button" class="txt" data-a="wipe">erase everything</button>`,
       () => {},
       null,
       'done',
@@ -76,7 +77,7 @@ const A = {
   about: () =>
     sheet(
       'Good to know',
-      `<h4>What is this?</h4><p>Messy Mind is a planner for heads that are too full. Talk or type, and your thoughts become tasks, calendar days or a diary page.</p><h4>Where is my stuff?</h4><p>${local ? 'In this browser only. No account, no tracking, no cookies.' : 'In your own Claude account, privately. No tracking.'}</p><h4>What happens to my voice?</h4><p>${window.claude?.use ? 'Claude turns it into text. Recordings aren’t kept by this page. To tidy up what you said, the text is sent to Claude.' : 'Your browser turns it into text. Chrome and Safari may use Google’s or Apple’s speech service for that. This page never keeps a recording.'}</p><h4>How do I move things?</h4><p>With a mouse, drag. On a phone, hold for a moment, then drag. Drop anything on the basket to let it go.</p>`,
+      `<h4>What is this?</h4><p>Messy Mind is a planner for heads that are too full. Talk or type, and your thoughts become tasks, calendar days or a diary page.</p><h4>Where is my stuff?</h4><p>${me ? `In your account, in ${CLOUD.place}, with a copy in this browser. Other visitors can’t see it. Whoever runs this site could open the database, so don’t keep passwords here.` : local ? 'In this browser only. No tracking, no cookies.' : 'In your own Claude account, privately. No tracking.'}</p><h4>What happens to my voice?</h4><p>${window.claude?.use ? 'Claude turns it into text. Recordings aren’t kept by this page. To tidy up what you said, the text is sent to Claude.' : 'Your browser turns it into text. Chrome and Safari may use Google’s or Apple’s speech service for that. This page never keeps a recording.'}</p><h4>How do I move things?</h4><p>With a mouse, drag. On a phone, hold for a moment, then drag. Drop anything on the basket to let it go.</p>`,
       () => {},
       null,
       'got it',
@@ -127,7 +128,7 @@ const A = {
     [...b.parentElement.children].forEach((x) => x.setAttribute('aria-pressed', x === b));
   },
   drawered: (v) => {
-    const d = v ? dst(v) : { c: PALC[(all('w').length * 2 + 4) % 10], h: 'cup' };
+    const d = v ? dst(v) : { c: PALC[(all('w').length * 2 + 4) % 10], h: 'ring' };
     sheet(
       v ? nm(v) : 'Build a drawer',
       (GN[v]
@@ -518,6 +519,12 @@ const steps = (id, s) =>
     .forEach((x, i) => mk('t', { t: up1(x), g: 'week', pid: id, L: 1, C: 0, o: Date.now() + i }));
 const STILL = [
   'copy',
+  'account',
+  'login',
+  'join',
+  'lost',
+  'newpass',
+  'leave',
   'ics',
   'about',
   'example',

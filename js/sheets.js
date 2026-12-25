@@ -27,6 +27,7 @@ function sheet(t, b, ok, rm, label = 'Save') {
 $('dlg').addEventListener('submit', (e) => {
   e.preventDefault();
   const f = onOk;
+  if (f.stay) return void f();
   document.body.append($('toast'));
   $('dlg').close();
   f();

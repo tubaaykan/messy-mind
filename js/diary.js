@@ -3,6 +3,7 @@ const STK = ['apple', 'cup', 'moon', 'flame', 'brain', 'tape', 'cass', 'l0', 'l2
 let turn = 0;
 function dBook() {
   $('book').classList.toggle('open', book);
+  $('pages').inert = !book;
   if (document.activeElement?.id === 'note' && !force) return;
   const w = mon(dsel),
     ks = [0, 1, 2, 3, 4, 5, 6].map((i) => add(w, i));
@@ -47,5 +48,6 @@ function draw() {
   dWeek();
   dDay();
   dBook();
+  accUI();
   landed = null;
 }
