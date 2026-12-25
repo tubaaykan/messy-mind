@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Messy Mind</title>
+    <meta
+      name="description"
+      content="A planner for heads that are too full. Say what is on your mind and it lands in old painted drawers, a paper calendar or your diary."
+    />
+    <meta name="theme-color" content="#e3b23c" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Messy Mind" />
+    <meta
+      property="og:description"
+      content="A planner for heads that are too full. Talk, and it finds its drawer."
+    />
+    <meta property="og:image" content="https://tubaaykan.github.io/messy-mind/img/cover.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/png" href="img/icon.png" />
+    <link rel="apple-touch-icon" href="img/icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta
+      name="claude:search"
+      content="A personal voice-run planner website made like a vintage scrapbook of torn, crumpled paper. A paper brain scatters notes that fall into old painted drawers. You talk to a taped cassette and pick Diary, Task or Calendar. Drawers, twine, paper and page colours can be changed. Projects are parchment scrolls on a shelf with steps, pictures and links; there is a parchment weekly calendar, a leather scrapbook diary with stickers, paper mood faces, paper chains for habits and wish candles. Also called a planner, journal or habit tracker."
+    />
+    <link rel="stylesheet" href="fonts.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <section id="intro">
+        <div id="st0">
+          <h1 id="ttl" aria-label="Messy Mind"></h1>
+          <p id="cap" aria-hidden="true"></p>
+          <p id="tag">A planner for heads that are too full.</p>
+          <p id="hintd">scroll, slowly</p>
+          <div id="nts" aria-hidden="true"></div>
+          <div id="brn" aria-hidden="true">
+            <img src="img/b_stem.webp" alt="" /><img src="img/b_cereb.webp" alt="" /><img
+              src="img/b_occ.webp"
+              alt=""
+            /><img src="img/b_temp.webp" alt="" /><img src="img/b_par.webp" alt="" /><img
+              src="img/b_front.webp"
+              alt=""
+            />
+          </div>
+          <img id="app" src="img/apple.webp" alt="" />
+          <div id="mini" aria-hidden="true"></div>
+          <button id="skip" class="tape" style="--c: #fbf5e6" data-a="skip">skip</button>
+        </div>
+      </section>
+
+      <section id="s-mind">
+        <form id="say">
+          <div id="paper">
+            <label
+              ><span id="hint">Talk, or type here. Then pick one.</span
+              ><textarea id="dump" placeholder="Everything at once is fine…"></textarea>
+            </label>
+            <p id="live" aria-live="polite"></p>
+            <button type="button" id="try" class="txt" data-a="example" hidden>try an example</button
+            ><select id="lang" aria-label="The language you speak">
+              <option value="tr">Türkçe</option>
+              <option value="en">English</option>
+              <option value="de">Deutsch</option>
+              <option value="es">Español</option>
+              <option value="fr">Français</option>
+              <option value="it">Italiano</option>
+              <option value="pt">Português</option>
+              <option value="nl">Nederlands</option></select
+            ><button type="button" id="big" data-a="mic" aria-label="Record my voice">
+              <img src="img/cass.webp" alt="" /><img
+                class="rl"
+                src="img/reel.webp"
+                alt=""
+                style="left: 32.2%"
+              /><img class="rl" src="img/reel.webp" alt="" style="left: 51.2%" /><b id="rl">record</b
+              ><i class="tp"></i>
+            </button>
+          </div>
+          <div class="modes">
+            <button
+              type="button"
+              class="key"
+              style="--p: url(img/p4.webp); --t: #fbf5e6"
+              data-a="mode"
+              data-v="diary"
+            >
+              Diary<small>write it nicely</small></button
+            ><button
+              type="button"
+              class="key"
+              style="--p: url(img/p3.webp); --t: #fbf5e6"
+              data-a="mode"
+              data-v="task"
+            >
+              Task<small>into drawers</small></button
+            ><button
+              type="button"
+              class="key"
+              style="--p: url(img/p5.webp); --t: #231a14"
+              data-a="mode"
+              data-v="cal"
+            >
+              Calendar<small>on a day</small>
+            </button>
+          </div>
+        </form>
+        <div id="scraps"></div>
+        <div class="cab" id="cab"></div>
+        <div class="new">
+          <button class="pen" data-a="newtask">
+            <img src="img/pencil.webp" alt="" /><span>create a task</span>
+          </button>
+        </div>
+      </section>
+      <section id="s-proj">
+        <h2>Projects</h2>
+        <div id="pgrid">
+          <div id="projs"></div>
+          <div id="unroll"></div>
+        </div>
+      </section>
+      <section id="s-week">
+        <div class="row">
+          <h2 class="g" id="wt"></h2>
+          <button class="arr" data-a="wk" data-v="-1" data-dwell aria-label="Previous">
+            <svg viewBox="0 0 40 30"><path d="M37 16Q22 11 4 15M14 5L3 15l12 10" /></svg></button
+          ><button class="txt" data-a="wk" data-v="0">today</button
+          ><button class="arr" data-a="wk" data-v="1" data-dwell aria-label="Next">
+            <svg viewBox="0 0 40 30"><path d="M3 14q15 5 33 1M26 5l11 10-12 10" /></svg>
+          </button>
+        </div>
+        <div id="tray"></div>
+        <div id="wk">
+          <div id="wh">
+            <div id="hd"></div>
+            <div id="ad"></div>
+          </div>
+          <div id="grid" data-drop="cal"></div>
+        </div>
+        <div class="row" style="margin-top: 26px; flex-wrap: wrap">
+          <button class="stampb" id="gc" data-a="gcal"></button>
+          <p class="mut g" id="gs" style="min-width: 200px"></p>
+        </div>
+      </section>
+
+      <section id="s-diary">
+        <h2>Diary</h2>
+        <div id="book">
+          <div class="pages" id="pages"></div>
+          <button id="cover" data-a="book" aria-label="Open the diary">
+            <i class="co"></i><i class="co"></i><i class="co"></i><i class="co"></i
+            ><span class="cl">Diary<small>tap to open</small></span
+            ><span class="cb"><img src="img/brain.webp" alt="" /><i class="tp"></i></span>
+          </button>
+        </div>
+      </section>
+      <section id="s-day">
+        <div id="dy">
+          <div class="blk" id="b-mood"></div>
+          <div class="blk" id="b-hab"></div>
+          <div class="blk" id="b-body"></div>
+        </div>
+      </section>
+      <section id="s-wish">
+        <h2>Wishes</h2>
+        <p class="mut">A candle burns for as long as you want it.</p>
+        <div id="cands"></div>
+        <p class="mut" id="where" style="margin-top: 110px"></p>
+      </section>
+      <section id="s-me">
+        <h2>Enough for today?</h2>
+        <p style="font-family: var(--type); margin-top: 8px">Tap the coffee.</p>
+        <button id="cup" data-a="break" aria-label="Take a coffee break">
+          <img src="img/cup.webp" alt="" />
+        </button>
+        <div id="foot">
+          <button class="txt" data-a="about">good to know</button
+          ><button class="txt" data-a="data">your things</button
+          ><button class="txt" data-a="paint">paint box</button>
+        </div>
+      </section>
+    </main>
+    <nav id="nav" aria-label="Sections"></nav>
+    <div id="hole" data-drop="hole">
+      <svg viewBox="0 0 60 60" aria-hidden="true">
+        <path d="M12 18h36l-5 36H17z" />
+        <path d="M8 18h44M22 18l3 36M38 18l-3 36M30 18v36M14 30h32M16 42h28" /></svg
+      ><span>let go</span>
+    </div>
+    <div id="cof" hidden>
+      <div id="liq">
+        <svg viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true">
+          <path
+            d="M0 30q50-36 100 0t100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0 100 0V60H0z"
+            fill="#3d2415"
+          />
+        </svg>
+      </div>
+      <div id="sign" hidden>
+        <div>
+          <h2>Go take a coffee break.</h2>
+          <p>We’re closed. Out you go. Your tasks can wait, your coffee can’t.</p>
+          <p id="left"></p>
+          <button class="tape" data-a="drain">I had my coffee</button>
+        </div>
+      </div>
+    </div>
+    <dialog id="dlg"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <div id="ghostbox"></div>
+
+    <script src="js/store.js"></script>
+    <script src="js/tasks.js"></script>
+    <script src="js/google-calendar.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/opening.js"></script>
+    <script src="js/paint.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/drawers.js"></script>
+    <script src="js/projects.js"></script>
+    <script src="js/week.js"></script>
+    <script src="js/daily.js"></script>
+    <script src="js/diary.js"></script>
+    <script src="js/drag.js"></script>
+    <script src="js/sheets.js"></script>
+    <script src="js/understand.js"></script>
+    <script src="js/record.js"></script>
+    <script src="js/coffee.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/actions.js"></script>
+    <script src="js/main.js"></script>
+  </body>
+</html>
