@@ -9,7 +9,8 @@ let me = null,
   unsent = new Set(),
   sending = null,
   pulling = null,
-  later = 0;
+  later = 0,
+  doorOpen = false;
 const SAY = {
   invalid_credentials: 'That email and password don’t match.',
   user_already_exists: 'There’s already an account with this email. Log in instead.',
@@ -247,10 +248,10 @@ function moveOut() {
 
 const accUI = () => {
   for (const i of ['acc', 'acc2']) {
-    $(i).hidden = !canJoin();
+    $(i).hidden = !canJoin() || !(me || doorOpen);
     $(i).textContent = me ? (unsent.size ? 'saving…' : 'your account') : 'log in';
   }
-  if ($('where') && local && canJoin())
+  if ($('where') && local && canJoin() && (me || doorOpen))
     $('where').textContent = me
       ? 'Saved to your account, ' + me.email + '.'
       : 'Saved in this browser only. Log in to have it on every device.';
@@ -392,6 +393,13 @@ function openAccount() {
   me = ls('messy-me');
   unsent = new Set(ls('messy-unsent') || []);
   accUI();
+  /* the login only shows once new people can really get in: no waiting for a mail that never comes */
+  ask2('/auth/v1/settings')
+    .then((s) => {
+      doorOpen = !s.disable_signup && s.external?.email !== false && (s.mailer_autoconfirm || CLOUD.mail);
+      accUI();
+    })
+    .catch(() => {});
   /* back from the "forgot it" mail */
   const h = new URLSearchParams(location.hash.slice(1));
   if (h.get('access_token')) {

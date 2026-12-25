@@ -45,6 +45,8 @@ The site is plain files, so any static host works. On GitHub: *Settings → Page
 
 The site works without them. To turn on the login:
 
+The button appears by itself once the project lets new people in without a confirmation mail, or once `mail` is `true`.
+
 1. Make a project at [supabase.com](https://supabase.com) in an EU region.
 2. Run [`supabase/schema.sql`](supabase/schema.sql) once in its SQL editor.
 3. Under *Authentication → Sign In / Providers → Email*, switch off *Confirm email* until the project can send mail.

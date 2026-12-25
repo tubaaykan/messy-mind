@@ -4,7 +4,7 @@ import asyncio, json, re, sys, time, urllib.parse
 from playwright.async_api import async_playwright
 
 URL = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8160/'
-users, rows, tick, down = {}, {}, [0], [False]
+users, rows, tick, down, door = {}, {}, [0], [False], [False]
 
 
 def stamp():
@@ -18,6 +18,7 @@ async def server(route):
     if down[0]: return await route.abort()
     who = (r.headers.get('authorization') or '').replace('Bearer a:', '') or None; body = json.loads(r.post_data or 'null')
     pass_ = lambda e: {'access_token': 'a:' + e, 'refresh_token': 'r:' + e, 'expires_in': 3600, 'user': {'id': 'id-' + e, 'email': e}}
+    if u.path == '/auth/v1/settings': return await say(200, {'mailer_autoconfirm': door[0], 'external': {'email': True}})
     if u.path == '/auth/v1/signup':
         if body['email'] in users: return await say(422, {'error_code': 'user_already_exists'})
         users[body['email']] = body['password']; return await say(200, pass_(body['email']))
@@ -51,6 +52,7 @@ async def main():
         add = lambda g, t: g.evaluate("t=>{mk('t',{t,g:'week',L:1,C:0});draw()}", t)
         has = lambda g: g.evaluate("all('t').map(t=>t.t).sort()")
         sync = lambda g: g.evaluate('step2()')
+        Z = await device(390); check('no login button while the door is closed', await Z.locator('#acc').is_hidden()); await Z.close(); door[0] = True
         A, B = await device(1280), await device(390)
         await add(A, 'written before joining'); await A.evaluate("setDay({note:'from the laptop'})")
         await enter(A, 'ada@example.com', 'longenough', True); check('signing up takes along what was there', len(rows) == 2 and 'written' in str(rows))
