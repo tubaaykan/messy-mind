@@ -21,7 +21,7 @@ const PALC = [
   PICK = (id, v) =>
     `<div class="pick" id="${id}" data-c="${v}">${[...new Set([...PALC])].map((c) => `<button type="button" class="sw" data-a="sw" data-v="${c}" style="--c:${c}" aria-label="Colour ${c}" aria-pressed="${c === v}"></button>`).join('')}<label class="sw cu" aria-label="Any colour" ${PALC.includes(v) ? '' : 'aria-pressed="true"'}><input type="color" value="${v}"></label></div>`;
 const DC = { today: '#a92e26', week: '#1f6f78', later: '#e3b23c' },
-  HND = { cup: 'cup', knob: 'knob', ring: 'ring' },
+  HND = { ring: 'ring', knob: 'knob', cup: 'cup' },
   dst = (g) => {
     const o = set().dst?.[g] || {},
       w = S[g];
@@ -31,7 +31,7 @@ const DC = { today: '#a92e26', week: '#1f6f78', later: '#e3b23c' },
         DC[g] ||
         hexOk(w?.col) ||
         ['#4d6b24', '#234f8a', '#5a3b6e', '#7a2c22', '#1f6f78', '#6b4327'][w?.c || 0],
-      h: HND[o.h] || 'cup',
+      h: HND[o.h] || 'ring',
     };
   },
   fst = (g) => {
