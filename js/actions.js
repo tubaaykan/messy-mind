@@ -77,7 +77,7 @@ const A = {
   about: () =>
     sheet(
       'Good to know',
-      `<h4>What is this?</h4><p>Messy Mind is a planner for heads that are too full. Talk or type, and your thoughts become tasks, calendar days or a diary page.</p><h4>Where is my stuff?</h4><p>${me ? `In your account, in ${CLOUD.place}, with a copy in this browser. Other visitors can’t see it. Whoever runs this site could open the database, so don’t keep passwords here.` : local ? 'In this browser only. No tracking, no cookies.' : 'In your own Claude account, privately. No tracking.'}</p><h4>What happens to my voice?</h4><p>${window.claude?.use ? 'Claude turns it into text. Recordings aren’t kept by this page. To tidy up what you said, the text is sent to Claude.' : 'Your browser turns it into text. Chrome and Safari may use Google’s or Apple’s speech service for that. This page never keeps a recording.'}</p><h4>How do I move things?</h4><p>With a mouse, drag. On a phone, hold for a moment, then drag. Drop anything on the basket to let it go.</p>`,
+      `<h4>What is this?</h4><p>Messy Mind is a planner for heads that are too full. Talk or type, and your thoughts become tasks, calendar days or a diary page.</p><h4>Where is my stuff?</h4><p>${me ? `In your account, in ${CLOUD.place}, with a copy in this browser. Other visitors can’t see it. Whoever runs this site could open the database, so don’t keep passwords here.` : local ? 'In this browser only. No tracking, no cookies.' : 'In your own Claude account, privately. No tracking.'}</p><h4>What happens to my voice?</h4><p>${window.claude?.use ? 'Claude turns it into text. Recordings aren’t kept by this page. To tidy up what you said, the text is sent to Claude.' : 'Your browser turns it into text. Chrome and Safari may use Google’s or Apple’s speech service for that. This page never keeps a recording.'}</p>${window.claude?.use ? '' : `<h4>Who else is involved?</h4><p>GitHub hosts this page and sees your IP address, as any host does. ${canJoin() ? 'If you make an account, Supabase keeps your name, a scrambled password and what you write, in Frankfurt. To stop abuse, a scrambled form of your IP address is kept for a day or so. No email address is asked for. “Delete my account” removes all of it at once.' : ''}</p>`}<h4>How do I move things?</h4><p>With a mouse, drag. On a phone, hold for a moment, then drag. Drop anything on the basket to let it go.</p>`,
       () => {},
       null,
       'got it',
@@ -520,6 +520,7 @@ const steps = (id, s) =>
 const STILL = [
   'copy',
   'account',
+  'codefile',
   'login',
   'join',
   'lost',

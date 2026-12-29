@@ -45,14 +45,12 @@ The site is plain files, so any static host works. On GitHub: *Settings → Page
 
 The site works without them. To turn on the login:
 
-The button appears by itself once the project lets new people in without a confirmation mail, or once `mail` is `true`.
+People choose a name and a password. No email address is asked for; a recovery code, shown once, is the way back in. The login button appears by itself once the `door` function answers.
 
 1. Make a project at [supabase.com](https://supabase.com) in an EU region.
 2. Run [`supabase/schema.sql`](supabase/schema.sql) once in its SQL editor.
-3. Under *Authentication → Sign In / Providers → Email*, switch off *Confirm email* until the project can send mail.
+3. Deploy [`supabase/functions/door`](supabase/functions/door/index.ts) with JWT verification off (people knock before they have a token; it limits tries itself).
 4. Put the project URL and the **publishable** key in [`js/config.js`](js/config.js). Never the secret key.
-
-Supabase only delivers mail to strangers once you add your own SMTP server. After that, switch *Confirm email* back on, add the site's address under *URL Configuration*, and set `mail: true` in the config. That turns on "forgot it?".
 
 Everyone can only read and write their own rows. Whoever owns the Supabase project can still open the database, and the page tells visitors so.
 

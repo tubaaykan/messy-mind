@@ -12,15 +12,12 @@ let me = null,
   later = 0,
   doorOpen = false;
 const SAY = {
-  invalid_credentials: 'That email and password don’t match.',
-  user_already_exists: 'There’s already an account with this email. Log in instead.',
-  email_exists: 'There’s already an account with this email. Log in instead.',
+  invalid_credentials: 'That name and password don’t match.',
+  user_already_exists: 'That name is taken. If it’s yours, log in instead.',
+  bad_name: 'Use 3 to 24 letters, numbers, dots or dashes. No spaces, no ğ, ş or ı.',
+  bad_code: 'That name and code don’t match.',
   weak_password: 'Pick a longer password, at least 8 characters.',
-  email_address_invalid: 'That email address doesn’t look right.',
-  validation_failed: 'That email address doesn’t look right.',
-  email_not_confirmed: 'Open the link in the email we sent you first.',
   over_request_rate_limit: 'Too many tries. Wait a minute.',
-  over_email_send_rate_limit: 'Too many emails for now. Try again in an hour.',
   same_password: 'That’s the password you already have.',
   signup_disabled: 'New accounts are closed right now.',
   offline: 'No connection. Your things are safe in this browser.',
@@ -55,7 +52,7 @@ async function ask2(path, { method = 'GET', body, token, prefer } = {}) {
 const remember = (j) => {
   me = {
     id: j.user.id,
-    email: j.user.email,
+    name: (j.user.email || '').split('@')[0],
     access: j.access_token,
     refresh: j.refresh_token,
     until: Date.now() + (j.expires_in || 3600) * 1000,
@@ -253,7 +250,7 @@ const accUI = () => {
   }
   if ($('where') && local && canJoin() && (me || doorOpen))
     $('where').textContent = me
-      ? 'Saved to your account, ' + me.email + '.'
+      ? 'Saved to your account, ' + me.name + '.'
       : 'Saved in this browser only. Log in to have it on every device.';
 };
 const FIELD = (i, l, a) =>
@@ -284,40 +281,54 @@ function asking(title, body, label, work, after) {
   ok.stay = true;
   sheet(title, body + '<p class="err" role="alert"></p>', ok, null, label);
 }
+/* people have a name here, not an email address; the server wants the shape of one */
+const door = (body) => ask2('/functions/v1/door', { method: 'POST', body }),
+  nameOf = () => $('m1').value.trim().toLowerCase(),
+  goIn = async (name, password) =>
+    moveIn(
+      await ask2('/auth/v1/token?grant_type=password', {
+        method: 'POST',
+        body: { email: name + '@messy-mind.invalid', password },
+      }),
+    ),
+  NAME = () => FIELD('m1', 'Name', 'autocomplete="username" minlength="3" maxlength="24"'),
+  PASS = (l, fresh) =>
+    FIELD(
+      'm2',
+      l,
+      `type="password" minlength="8" maxlength="72" autocomplete="${fresh ? 'new' : 'current'}-password"`,
+    );
+/* shown once: the only way back in without the password */
+function keepCode(code, title) {
+  sheet(
+    title,
+    `<p>If you ever forget your password, this code lets you choose a new one. We can’t show it again.</p><p id="code" style="font-weight:700;user-select:all;text-align:center">${esc(code)}</p><button type="button" class="tape gr" data-a="codefile">save it as a file</button><p class="mut">A photo or a note works too.</p>`,
+    () => {},
+    null,
+    'I kept it',
+  );
+}
 function comeIn(fresh) {
   asking(
     fresh ? 'New here' : 'Come in',
-    `<p class="mut">${fresh ? 'What you’ve already written comes along.' : 'Your things, on every device.'}</p>` +
-      FIELD('m1', 'Email', 'type="email" autocomplete="email" inputmode="email" maxlength="200"') +
-      FIELD(
-        'm2',
-        'Password',
-        `type="password" minlength="8" maxlength="72" autocomplete="${fresh ? 'new' : 'current'}-password"`,
-      ) +
-      (fresh
-        ? '<p class="mut">At least 8 characters.' +
-          (CLOUD.mail ? '' : ' Keep it somewhere safe, it can’t be reset yet.') +
-          '</p>'
-        : '') +
-      `<div class="row"><button type="button" class="txt" data-a="${fresh ? 'login' : 'join'}">${fresh ? 'I have an account' : 'make an account'}</button>${!fresh && CLOUD.mail ? '<button type="button" class="txt" data-a="lost">forgot it?</button>' : ''}</div>`,
+    `<p class="mut">${fresh ? 'Pick a name and a password. No email needed. What you’ve already written comes along.' : 'Your things, on every device.'}</p>` +
+      NAME() +
+      PASS('Password', fresh) +
+      (fresh ? '<p class="mut">At least 8 characters.</p>' : '') +
+      `<div class="row"><button type="button" class="txt" data-a="${fresh ? 'login' : 'join'}">${fresh ? 'I have an account' : 'make an account'}</button>${fresh ? '' : '<button type="button" class="txt" data-a="lost">forgot it?</button>'}</div>`,
     fresh ? 'make my account' : 'log in',
     async () => {
-      const body = { email: $('m1').value.trim(), password: $('m2').value },
-        j = await ask2(fresh ? '/auth/v1/signup' : '/auth/v1/token?grant_type=password', {
-          method: 'POST',
-          body,
-        });
-      if (!j?.access_token) return 'mail';
-      await moveIn(j);
+      const name = nameOf(),
+        password = $('m2').value,
+        made = fresh ? await door({ do: 'join', name, password }) : null;
+      try {
+        await goIn(name, password);
+      } catch (e) {
+        if (!made) throw e; // the account exists; the code must still be shown
+      }
+      return made?.code;
     },
-    (r) =>
-      toast(
-        r === 'mail'
-          ? 'Almost. Open the link we just sent to your email, then log in.'
-          : fresh
-            ? 'Welcome in'
-            : 'Welcome back',
-      ),
+    (code) => (code ? keepCode(code, me ? 'Welcome in' : 'Your account is ready') : toast('Welcome back')),
   );
 }
 Object.assign((window.ACC = {}), {
@@ -325,7 +336,7 @@ Object.assign((window.ACC = {}), {
     me
       ? sheet(
           'Your account',
-          `<p>${esc(me.email)}</p><p class="mut">${unsent.size ? unsent.size + ' things are still on their way.' : 'Everything is saved to your account.'}</p><button type="button" class="tape" data-a="logout">log out</button><button type="button" class="txt" data-a="newpass">change password</button><button type="button" class="txt" data-a="leave">delete my account</button>`,
+          `<p>${esc(me.name)}</p><p class="mut">${unsent.size ? unsent.size + ' things are still on their way.' : 'Everything is saved to your account.'}</p><button type="button" class="tape" data-a="logout">log out</button><button type="button" class="txt" data-a="newpass">change password</button><button type="button" class="txt" data-a="leave">delete my account</button>`,
           () => {},
           null,
           'done',
@@ -357,15 +368,24 @@ Object.assign((window.ACC = {}), {
   lost: () =>
     asking(
       'New password',
-      '<p>We’ll send you a link.</p>' + FIELD('m1', 'Email', 'type="email" autocomplete="email"'),
-      'send it',
-      () =>
-        ask2('/auth/v1/recover?redirect_to=' + encodeURIComponent(location.origin + location.pathname), {
-          method: 'POST',
-          body: { email: $('m1').value.trim() },
-        }),
-      () => toast('If there’s an account, the link is on its way.'),
+      '<p class="mut">Use the code you got when you made your account.</p>' +
+        NAME() +
+        FIELD('m3', 'Your code', 'autocomplete="off" maxlength="24" placeholder="xxxx-xxxx-xxxx-xxxx"') +
+        PASS('New password', true),
+      'change it',
+      async () => {
+        const name = nameOf(),
+          password = $('m2').value,
+          { code } = await door({ do: 'reset', name, password, code: $('m3').value });
+        try {
+          await goIn(name, password);
+        } catch {}
+        return code;
+      },
+      (code) => keepCode(code, 'Password changed. Here’s a new code'),
     ),
+  codefile: () =>
+    save('messy-mind-code.txt', 'Messy Mind recovery code: ' + $('code').textContent + '\n', 'text/plain'),
   newpass: () =>
     asking(
       'New password',
@@ -393,34 +413,18 @@ function openAccount() {
   me = ls('messy-me');
   unsent = new Set(ls('messy-unsent') || []);
   accUI();
-  /* the login only shows once new people can really get in: no waiting for a mail that never comes */
+  /* the login only shows once the door answers */
   const knock = () =>
     doorOpen ||
-    ask2('/auth/v1/settings')
+    ask2('/functions/v1/door')
       .then((s) => {
-        doorOpen = !s.disable_signup && s.external?.email !== false && (s.mailer_autoconfirm || CLOUD.mail);
+        doorOpen = !!s?.open;
         accUI();
       })
       .catch(() => {});
   knock();
   addEventListener('online', knock);
-  /* back from the "forgot it" mail */
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('access_token')) {
-    history.replaceState(null, '', location.pathname);
-    const access_token = h.get('access_token');
-    ask2('/auth/v1/user', { token: access_token })
-      .then((user) =>
-        moveIn({
-          user,
-          access_token,
-          refresh_token: h.get('refresh_token'),
-          expires_in: +h.get('expires_in') || 3600,
-        }),
-      )
-      .then(() => h.get('type') === 'recovery' && ACC.newpass())
-      .catch((e) => toast(say2(e)));
-  } else step2();
+  step2();
   setInterval(() => !document.hidden && step2(), 45000);
   addEventListener('online', step2);
   document.addEventListener('visibilitychange', () => {

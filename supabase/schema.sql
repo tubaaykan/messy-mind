@@ -49,3 +49,34 @@ create function public.delete_me() returns void language sql security definer se
 $$;
 revoke execute on function public.delete_me() from public, anon;
 grant execute on function public.delete_me() to authenticated;
+
+-- Names instead of email addresses. Only the "door" function (supabase/functions/door) can touch these two.
+create table public.names (
+  name text primary key check (name ~ '^[a-z0-9][a-z0-9._-]{2,23}$'),
+  user_id uuid not null unique references auth.users (id) on delete cascade,
+  code_hash text not null
+);
+create table public.knocks (
+  id bigint generated always as identity primary key,
+  who text not null,
+  at timestamptz not null default now()
+);
+create index knocks_by_who on public.knocks (who, at);
+alter table public.names enable row level security;
+alter table public.knocks enable row level security;
+revoke all on public.names, public.knocks from anon, authenticated;
+grant select, insert, update, delete on public.names, public.knocks to service_role;
+
+-- slows down anyone who tries many accounts or many codes
+create function public.may_knock(who_ text, most integer) returns boolean language plpgsql set search_path = '' as $$
+declare n integer;
+begin
+  perform pg_advisory_xact_lock(hashtext(who_));
+  delete from public.knocks where at < now() - interval '1 day';
+  select count(*) into n from public.knocks where who = who_ and at > now() - interval '1 hour';
+  if n >= most then return false; end if;
+  insert into public.knocks (who) values (who_);
+  return true;
+end $$;
+revoke execute on function public.may_knock(text, integer) from public, anon, authenticated;
+grant execute on function public.may_knock(text, integer) to service_role;
